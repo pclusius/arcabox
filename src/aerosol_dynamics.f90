@@ -115,7 +115,7 @@ SUBROUTINE Condensation_apc(VAPOUR_PROP, conc_vap, dmass, dt_cond, d_dpar,d_vap,
 
     DO ic = 1, n_cond_tot
         ! write(*,'(a,i0)'), VAPOUR_PROP%vapour_names(ic),VAPOUR_PROP%cond_type(ic)
-        ! NOTE GENERIC and other genric organics do not exist in gas phase
+        ! NOTE GENERIC and other generic organics do not exist in gas phase
         if (VAPOUR_PROP%cond_type(ic)>2.or.VAPOUR_PROP%cond_type(ic)<1) THEN
             ! print*, ''
             cycle
@@ -184,12 +184,11 @@ SUBROUTINE Condensation_apc(VAPOUR_PROP, conc_vap, dmass, dt_cond, d_dpar,d_vap,
 
     ! Only apply condensation if there are particles
     do ip = 1, n_bins_par
-        if (n_conc(ip)>1d-10) THEN
+        if (n_conc(ip)>0d0) THEN
             dmass(ip,:) = dmass(ip,:) / n_conc(ip)
         else
             dmass(ip,:) = 0d0
         END if
-
         ! Derive diameter changes for integration time-step optimization
         if ( ip < n_bins_par ) THEN
             ! only if there are particles and if they had a composition in the last timestep
@@ -443,7 +442,7 @@ SUBROUTINE UPDATE_MOLECULAR_DIFF_AND_CSPEED(VAPOUR_PROP)
     ! --- Molecular diffusivity, sulfuric acid diffusivity is RH dependant ---------------------------------------------
 
     VAPOUR_PROP%diff(sa)  = 1D-7 * GTempK**1.75D0 * SQRT( 1/(Mair*1D3) + 1/(1d3*VAPOUR_PROP%molar_mass(sa)) )   &
-                            / (GPres/1.01325D5 * (1d30 * VAPOUR_PROP%diff_vol(sa)**(1D0/3D0) + 20.1**(1D0/3D0))**2D0)
+                            / (GPres/1.01325D5 * ((1e30*VAPOUR_PROP%diff_vol(sa))**(1D0/3D0) + 20.1**(1D0/3D0))**2D0)
 
     IF (USE_RH_CORRECTION) THEN
         ! Diffusivity H2SO4 at ambient RH, Diffusivity of H2SO4 at RH=0%: 0.09D-4, defined in Constants.f90
